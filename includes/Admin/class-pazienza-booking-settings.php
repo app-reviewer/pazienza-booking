@@ -138,6 +138,14 @@ class Pazienza_Booking_Settings
             exit;
         }
 
+        // ── POST: informativa privacy ────────────────────────────────────────
+        if (isset($_POST['pazienza_booking_save_privacy']) && check_admin_referer('pazienza_booking_save_privacy')) {
+            $url = esc_url_raw(wp_unslash($_POST['pazienza_booking_privacy_url'] ?? ''));
+            update_option('pazienza_booking_privacy_url', $url, false);
+            wp_safe_redirect(admin_url('admin.php?page=pazienza-booking&tab=settings&saved=1'));
+            exit;
+        }
+
         // ── POST: impostazioni generali ──────────────────────────────────────
         if (isset($_POST['pazienza_booking_save_settings']) && check_admin_referer('pazienza_booking_save_settings')) {
             $this->save_settings();
@@ -321,11 +329,21 @@ class Pazienza_Booking_Settings
 
     // ── Tab: Impostazioni ─────────────────────────────────────────────────────
 
+    /**
+     * Il link della casella di consenso: l'informativa dello studio, altrimenti quella di WordPress (vuota se manca anche quella).
+     */
+    public static function privacy_policy_url(): string
+    {
+        $studio_url = (string) get_option('pazienza_booking_privacy_url', '');
+        return $studio_url !== '' ? $studio_url : (string) get_privacy_policy_url();
+    }
+
     private function render_tab_settings(): void
     {
         $cancellation_enabled = (bool) get_option('pazienza_booking_cancellation_enabled', false);
         $cancel_hours         = (int)  get_option('pazienza_booking_cancel_hours_before', 24);
         $success_message      = (string) get_option('pazienza_booking_success_message', '');
+        $privacy_url          = (string) get_option('pazienza_booking_privacy_url', '');
         ?>
         <div class="pazienza-section">
             <h2><?php esc_html_e('Conferma prenotazione', 'pazienza-booking'); ?></h2>
@@ -383,6 +401,30 @@ class Pazienza_Booking_Settings
                     </tr>
                 </table>
                 <p><button type="submit" name="pazienza_booking_save_settings" class="button button-primary">
+                    <?php esc_html_e('Salva', 'pazienza-booking'); ?>
+                </button></p>
+            </form>
+        </div>
+
+        <div class="pazienza-section">
+            <h2><?php esc_html_e('Informativa privacy', 'pazienza-booking'); ?></h2>
+            <form method="post">
+                <?php wp_nonce_field('pazienza_booking_save_privacy'); ?>
+                <table class="form-table">
+                    <tr>
+                        <th scope="row">
+                            <label for="pbf_privacy_url"><?php esc_html_e('Link all\'informativa', 'pazienza-booking'); ?></label>
+                        </th>
+                        <td>
+                            <input type="url" id="pbf_privacy_url" name="pazienza_booking_privacy_url"
+                                value="<?php echo esc_attr($privacy_url); ?>" class="regular-text" placeholder="https://">
+                            <p class="description">
+                                <?php esc_html_e('Il modulo chiede il consenso con una casella obbligatoria che rimanda a questa pagina. Se lasci vuoto si usa la pagina privacy di WordPress.', 'pazienza-booking'); ?>
+                            </p>
+                        </td>
+                    </tr>
+                </table>
+                <p><button type="submit" name="pazienza_booking_save_privacy" class="button button-primary">
                     <?php esc_html_e('Salva', 'pazienza-booking'); ?>
                 </button></p>
             </form>

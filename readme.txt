@@ -4,7 +4,7 @@ Tags: booking, appointments, calendar, reservation, schedule
 Requires at least: 6.5
 Tested up to: 7.0
 Requires PHP: 8.1
-Stable tag: 0.1.0
+Stable tag: 0.2.0
 License: GPL-2.0+
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -93,15 +93,22 @@ When you enable the option in settings, the confirmation email includes a unique
 2. Inserting the block in the Gutenberg editor with live preview.
 3. Block settings in the editor: default service and resource selection mode.
 4. Connection page: enter the Pazienza URL and authorise via OAuth.
-5. General settings: online cancellation, custom confirmation message.
+5. General settings: online cancellation, custom confirmation message, privacy policy link.
 6. Custom fields configuration: add extra questions to the booking form.
 
 == Changelog ==
+
+= 0.2.0 =
+* The booking form asks visitors to tick a mandatory box confirming they have read the privacy policy, with a link to the studio's policy (WordPress privacy page as fallback). Bookings are refused without it.
+* New setting for the privacy policy link.
 
 = 0.1.0 =
 * Initial public release.
 
 == Upgrade Notice ==
+
+= 0.2.0 =
+Required update: from this version the booking form collects the privacy consent. Versions 0.1.x can no longer create bookings once the Pazienza server enforces the consent.
 
 = 0.1.0 =
 Initial public release.

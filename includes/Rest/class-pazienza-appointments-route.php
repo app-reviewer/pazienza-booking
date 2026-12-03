@@ -22,6 +22,7 @@ class Pazienza_Appointments_Route
                 'notes'            => ['required' => false, 'type' => 'string',  'sanitize_callback' => 'sanitize_textarea_field'],
                 'custom_fields'    => ['required' => false, 'type' => 'object'],
                 'register_account' => ['required' => false, 'type' => 'boolean', 'default' => false],
+                'privacy_accepted' => ['required' => false, 'type' => 'boolean', 'default' => false],
             ],
         ]);
 
@@ -56,6 +57,10 @@ class Pazienza_Appointments_Route
 
     public function handle_create(WP_REST_Request $request): WP_REST_Response|WP_Error
     {
+        if (!$request->get_param('privacy_accepted')) {
+            return new WP_Error('pazienza_privacy_required', __('Per prenotare serve il consenso al trattamento dei dati.', 'pazienza-booking'), ['status' => 400]);
+        }
+
         $name   = $request->get_param('customer_name');
         $email  = $request->get_param('customer_email');
         $phone  = $request->get_param('customer_phone') ?? '';
@@ -95,6 +100,7 @@ class Pazienza_Appointments_Route
                 'end'                     => $end,
                 'notes'                   => $notes ?: null,
                 'isWebCreated'            => true,
+                'privacyAccepted'         => true,
             ]);
         } catch (RuntimeException $e) {
             return new WP_Error('pazienza_api_error', $e->getMessage(), ['status' => 502]);

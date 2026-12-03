@@ -3,7 +3,7 @@
  * Plugin Name: Pazienza Booking
  * Plugin URI:  https://www.pazienza.app/integrazioni/wordpress/pazienza-booking
  * Description: Online booking form for studios and professionals using Pazienza. Gutenberg block, real-time availability, confirmation emails.
- * Version:     0.1.0
+ * Version:     0.2.0
  * Author:      Pazienza
  * Author URI:  https://www.pazienza.app
  * License:     GPL-2.0+
@@ -15,7 +15,7 @@
 
 defined('ABSPATH') || exit;
 
-define('PAZIENZA_BOOKING_VERSION',    '0.1.0');
+define('PAZIENZA_BOOKING_VERSION',    '0.2.0');
 define('PAZIENZA_BOOKING_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('PAZIENZA_BOOKING_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -155,6 +155,7 @@ function pazienza_booking_render_block(array $attributes): string
             'isLoggedIn' => $logged_in,
             'userName'   => $user ? sanitize_text_field($user_name) : '',
             'userEmail'  => $user ? sanitize_email($user->user_email) : '',
+            'privacyUrl' => Pazienza_Booking_Settings::privacy_policy_url(),
         ]);
         wp_add_inline_script(
             'pazienza-booking-booking-form-view-script',

@@ -226,14 +226,27 @@ function CustomerStep( { customFieldDefs, onSubmit, loading, error } ) {
 
     const [ form, setForm ]             = useState( { customer_name: savedName, customer_email: savedEmail } );
     const [ registerAccount, setRegisterAccount ] = useState( false );
+    const [ privacyAccepted, setPrivacyAccepted ] = useState( false );
+    const [ privacyError, setPrivacyError ]       = useState( null );
 
     const update      = ( k ) => ( e ) => setForm( ( f ) => ( { ...f, [ k ]: e.target.value } ) );
     const updateCheck = ( k ) => ( e ) => setForm( ( f ) => ( { ...f, [ k ]: e.target.checked ? '1' : '' } ) );
 
     const handleSubmit = ( e ) => {
         e.preventDefault();
-        onSubmit( { ...form, register_account: registerAccount } );
+        if ( ! privacyAccepted ) {
+            setPrivacyError( __( 'Per prenotare serve il consenso al trattamento dei dati.', 'pazienza-booking' ) );
+            return;
+        }
+        setPrivacyError( null );
+        onSubmit( { ...form, register_account: registerAccount, privacy_accepted: privacyAccepted } );
     };
+
+    const privacyUrl   = cfg().privacyUrl ?? '';
+    const privacyLabel = privacyUrl
+        ? createElement( 'a', { href: privacyUrl, target: '_blank', rel: 'noopener noreferrer' },
+            __( 'informativa privacy', 'pazienza-booking' ) )
+        : __( 'informativa privacy', 'pazienza-booking' );
 
     const nameReadonly  = isLoggedIn && !! savedName;
     const emailReadonly = isLoggedIn;
@@ -276,6 +289,23 @@ function CustomerStep( { customFieldDefs, onSubmit, loading, error } ) {
                 __( 'Crea un account per gestire le tue prenotazioni', 'pazienza-booking' )
             )
         ),
+        createElement( Field, { label: '' },
+            createElement( 'label', { className: 'pazienza-booking__checkbox-label' },
+                createElement( 'input', {
+                    type:     'checkbox',
+                    name:     'privacy_accepted',
+                    required: true,
+                    checked:  privacyAccepted,
+                    onChange: ( e ) => { setPrivacyAccepted( e.target.checked ); setPrivacyError( null ); },
+                } ),
+                ' ',
+                __( 'Ho letto l\'', 'pazienza-booking' ),
+                privacyLabel,
+                __( ' e acconsento al trattamento dei miei dati per gestire questa richiesta.', 'pazienza-booking' ),
+                ' *'
+            )
+        ),
+        privacyError && createElement( 'p', { className: 'pazienza-booking__error' }, privacyError ),
         error && createElement( 'p', { className: 'pazienza-booking__error' }, error ),
         createElement( 'button', {
             type:      'submit',
@@ -536,6 +566,7 @@ function BookingApp( { attributes, successMessage, customFieldDefs } ) {
                 customer_phone:   form.customer_phone ?? '',
                 notes:            form.notes ?? '',
                 register_account: form.register_account ?? false,
+                privacy_accepted: form.privacy_accepted === true,
                 custom_fields:    Object.fromEntries(
                     customFieldDefs
                         .filter( ( f ) => form[ f.id ] !== undefined )
